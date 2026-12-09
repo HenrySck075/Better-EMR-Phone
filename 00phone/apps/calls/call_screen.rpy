@@ -2,9 +2,20 @@ init -100 python in phone.calls:
     from store import Text
     def _call_time(st, at):
         global _call_time_st; _call_time_st = st # breh. st might not be the same when loading
-        return Text(time.strftime("%M:%S", time.gmtime(st)), style="phone_call_time"), 0.0
+        global _call_time_offset
+        if _call_time_offset < 0.0:
+            _call_time_offset = at
+        return Text(time.strftime("%M:%S", time.gmtime(st-_call_time_offset)), style="phone_call_time"), 0.0
+
+    def switchAwaitCalleeState(state):
+        global _awating_callee, _call_time_offset
+        _awating_callee = state
+        if state: # == True
+            _call_time_offset = -1.0
 
 default phone.calls._call_time_st = 0.0
+default phone.calls._call_time_offset = -1.0
+default phone.calls._awating_callee = False
 
 screen phone_call(video=False):
     use _phone(xpos=gui.phone_call_xpos, xanchor=0.0):
@@ -26,7 +37,10 @@ screen _phone_call():
 
     vbox:
         text phone.short_name(phone.calls._current_caller.name, 12)
-        add DynamicDisplayable(phone.calls._call_time)
+        if phone.calls._awating_callee:
+            add Text("Calling...", style="phone_call_time")
+        else:
+            add DynamicDisplayable(phone.calls._call_time)
 
     frame:            
         add phone.calls._current_caller.icon at _fits(None)
@@ -74,7 +88,10 @@ screen _phone_video_call():
     
     vbox:
         text _("Facetime - [phone.calls._current_caller.name!ti]")
-        add DynamicDisplayable(phone.calls._call_time)
+        if phone.calls._awating_callee:
+            add Text("Calling...", style="phone_call_time")
+        else:
+            add DynamicDisplayable(phone.calls._call_time)
     
     use phone_quick_menu_video()
 

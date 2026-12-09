@@ -16,6 +16,8 @@ init -100 python in phone.calls:
         _current_caller = character.character(caller)
         store.narrator = store._phone_narrator
 
+        switchAwaitCalleeState(True)
+
         set_current_screen("phone_call")
         show_layer_at("phone_call")
 
@@ -46,6 +48,7 @@ init -100 python in phone.calls:
 
         set_current_screen(None)
         store._window_auto = True
+        switchAwaitCalleeState(True)
     
     class _CallEntry(object):
         def __init__(self, caller, date, duration):
