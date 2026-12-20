@@ -4,7 +4,7 @@ init -100 python in phone.calls:
         global _call_time_st; _call_time_st = st # breh. st might not be the same when loading
         global _call_time_offset
         if _call_time_offset < 0.0:
-            _call_time_offset = at
+            _call_time_offset = st
         return Text(time.strftime("%M:%S", time.gmtime(st-_call_time_offset)), style="phone_call_time"), 0.0
 
     def switchAwaitCalleeState(state):
